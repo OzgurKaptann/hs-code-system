@@ -1,0 +1,56 @@
+@model int
+@* Widget container injected by HsCodePanelViewComponent.
+   model = nopProductId (int)
+
+   On render, this shows a loading spinner.
+   The panel JS immediately fires an AJAX call to load full panel content.
+   This keeps the product edit page fast regardless of hs-service latency.
+*@
+
+<div id="hs-code-panel-container"
+     data-product-id="@Model"
+     data-panel-url="@Url.Action("ProductHsPanel", "HsCodeAdmin", new { productId = Model })"
+     style="margin-top: 20px;">
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            <h3 class="panel-title">
+                <i class="fa fa-tags"></i> HS Code Classification
+            </h3>
+        </div>
+        <div class="panel-body" id="hs-panel-body">
+            <div id="hs-panel-loading" class="text-center" style="padding: 20px;">
+                <i class="fa fa-spinner fa-spin"></i> Loading HS Code panel...
+            </div>
+            <div id="hs-panel-content" style="display:none;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    document.addEventListener("DOMContentLoaded", function () {
+        var container = document.getElementById("hs-code-panel-container");
+        if (!container) return;
+        var panelUrl = container.getAttribute("data-panel-url");
+        var contentDiv = document.getElementById("hs-panel-content");
+        var loadingDiv = document.getElementById("hs-panel-loading");
+
+        fetch(panelUrl, { headers: { "X-Requested-With": "XMLHttpRequest" } })
+            .then(function (r) { return r.text(); })
+            .then(function (html) {
+                contentDiv.innerHTML = html;
+                loadingDiv.style.display = "none";
+                contentDiv.style.display = "block";
+                // Initialise panel interactions now that HTML is in the DOM
+                if (typeof HsCodePanel !== "undefined") HsCodePanel.init(container);
+            })
+            .catch(function (err) {
+                loadingDiv.innerHTML =
+                    '<div class="alert alert-warning">' +
+                    '<i class="fa fa-exclamation-triangle"></i> ' +
+                    'Could not load HS Code panel. hs-service may be unavailable.' +
+                    '</div>';
+            });
+    });
+})();
+</script>

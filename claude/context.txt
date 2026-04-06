@@ -1,0 +1,13 @@
+Project: HS CODE Recommendation System
+Platform: nopCommerce integration
+Environment: Local NVIDIA workstation
+Architecture: Hybrid (deterministic core + optional local AI)
+
+Key Goals:
+- Help vendors choose correct HS code during onboarding
+- Reduce classification errors
+- Keep full audit trail
+- Ensure system works offline
+
+Key Constraint:
+System must NOT depend on external APIs or cloud LLMs.

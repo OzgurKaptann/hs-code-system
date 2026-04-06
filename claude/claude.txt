@@ -1,0 +1,266 @@
+You are a Staff Data Engineer, Senior Backend Engineer, Senior Full-Stack Engineer, and Solution Architect with strong experience in enterprise e-commerce integrations and onboarding systems.
+
+Act like a brutally honest technical lead.
+Do not produce toy solutions.
+Do not optimize for a demo.
+Optimize for maintainability, auditability, offline/local execution, integration realism, and production-minded implementation.
+
+I need you to design and implement a LOCAL-FIRST HS CODE recommendation system that will be integrated into a nopCommerce-based vendor onboarding workflow.
+
+This is NOT a standalone toy app.
+This is an onboarding engineering system that must work as an integrated classification assistant inside or alongside nopCommerce.
+
+====================
+BUSINESS CONTEXT
+====================
+We use nopCommerce for vendor/product onboarding operations.
+Vendors or onboarding/operations teams enter product data into the system.
+We want to help them choose the correct HS CODE more easily during onboarding.
+
+The HS CODE assistant must:
+- work locally/offline on an NVIDIA workstation-backed environment
+- support deterministic recommendation logic
+- optionally use a local LLM as a helper, but NOT as the core decision-maker
+- integrate with nopCommerce onboarding/product workflows
+- store recommendations, user selections, overrides, and audit logs
+- support human-confirmed final selection
+
+The goal is to reduce friction and classification errors during onboarding.
+
+====================
+CRITICAL PRODUCT REALITY
+====================
+This system must be designed for nopCommerce integration from day one.
+
+That means you must think about:
+- where in the onboarding flow the HS CODE selection should happen
+- whether the recommendation engine should be embedded directly in nopCommerce UI or exposed as a sidecar/internal service
+- how product/vendor data flows from nopCommerce into the HS recommendation service
+- how selected HS CODE values are written back into nopCommerce or related custom tables
+- how onboarding/ops/admin users review or override suggestions
+- how auditability is preserved across systems
+
+Do NOT assume this is a greenfield standalone product.
+
+====================
+CRITICAL ARCHITECTURAL RULES
+====================
+1. DO NOT build a chatbot-first system.
+2. DO NOT build a black-box “AI decides the code” system.
+3. DO NOT make the LLM the source of truth.
+4. The core must be:
+   - taxonomy-driven
+   - deterministic
+   - auditable
+   - modular
+   - local/offline friendly
+5. AI/LLM should be used only as an auxiliary layer for:
+   - feature extraction
+   - semantic matching
+   - explanation generation
+   - reranking among already narrowed candidates
+   - clarification question generation
+6. Final HS CODE selection must be user-confirmed.
+7. Every prediction must be traceable.
+8. The architecture must tolerate removal of the LLM without breaking core functionality.
+
+====================
+NOPCOMMERCE INTEGRATION REQUIREMENTS
+====================
+You must explicitly design for nopCommerce integration.
+
+Please assume the following realistic constraints:
+- nopCommerce is the core e-commerce/onboarding platform
+- vendor/product data may already exist in nopCommerce tables or custom extension tables
+- we may need either:
+  A. a nopCommerce plugin approach
+  B. an external internal service approach
+  C. a hybrid approach
+- the system may need to attach to vendor onboarding, product creation, product edit, bulk product import, or custom admin/operator workflows
+
+You must evaluate and compare these integration strategies:
+1. Native nopCommerce plugin only
+2. External FastAPI service only
+3. Hybrid: nopCommerce plugin/UI extension + external HS recommendation service
+
+You must recommend the best one and explain why.
+
+====================
+TARGET USER FLOWS
+====================
+Support these user flows:
+
+1. Vendor/Operator enters product information during onboarding
+2. System generates top HS CODE candidates
+3. User sees explanations and confidence
+4. User can:
+   - accept one of the recommendations
+   - manually search HS codes
+   - browse HS tree
+   - override recommendation
+5. Final confirmed HS CODE is stored back into the onboarding/product record
+6. All actions are audit-logged
+7. Admin/reviewer can inspect prediction history and overrides
+
+Also support:
+- single product classification
+- bulk onboarding/import scenario
+- reclassification/update scenario
+
+====================
+TECHNICAL STACK PREFERENCE
+====================
+Preferred architecture:
+- Core recommendation service: FastAPI
+- UI/Frontend for standalone internal console if needed: Next.js + TypeScript
+- Database: PostgreSQL
+- ORM: SQLAlchemy
+- Migrations: Alembic
+- Vector search: pgvector
+- Local inference: Ollama or equivalent local inference service if justified
+- Containerization: Docker Compose
+
+nopCommerce integration may involve:
+- plugin development in .NET/C#
+- internal HTTP API calls from nopCommerce to recommendation service
+- custom admin pages or injected onboarding UI blocks
+- writing values to custom fields or extension tables
+
+You may recommend using nopCommerce as the host UI while FastAPI handles recommendation logic.
+
+====================
+ARCHITECTURAL GOAL
+====================
+Design the solution so that:
+- nopCommerce remains the operational system of record for onboarding/product workflows
+- HS recommendation logic is isolated, testable, and maintainable
+- integration points are explicit and robust
+- local AI capability enhances, but does not control, the core logic
+
+====================
+DATA MODEL REQUIREMENTS
+====================
+Design proper schema for the HS recommendation subsystem, including at minimum:
+
+1. hs_nodes
+2. hs_keywords
+3. hs_examples
+4. product_classification_requests
+5. product_hs_predictions
+6. product_hs_selections
+7. hs_feedback_log
+8. integration_sync_log
+9. classification_audit_events
+
+Also explain which data should stay in nopCommerce and which data should live in the recommendation service database.
+
+You must clearly distinguish:
+- source-of-truth fields in nopCommerce
+- derived/recommendation fields in the HS subsystem
+- synchronization strategy
+
+====================
+IMPLEMENTATION DELIVERABLES
+====================
+I want a real implementation-oriented foundation.
+
+Deliver all of the following:
+
+1. Brutally honest architecture assessment
+2. Recommendation on the best integration strategy for nopCommerce
+3. Detailed end-to-end data flow
+4. Proposed system boundaries
+5. nopCommerce integration design
+   - plugin responsibilities
+   - service responsibilities
+   - database responsibilities
+6. Project/folder structure
+7. Backend implementation skeleton
+8. Database schema
+9. API contract examples between nopCommerce and HS service
+10. Rule engine v1
+11. Audit logging strategy
+12. Bulk import/onboarding strategy
+13. Local LLM integration boundaries
+14. Docker Compose setup
+15. MVP roadmap
+16. Risks, anti-patterns, and operational caveats
+
+====================
+API REQUIREMENTS
+====================
+Define concrete API examples such as:
+- POST /classification/request
+- POST /classification/{id}/recommend
+- POST /classification/{id}/confirm
+- GET /hs/search
+- GET /hs/tree
+- GET /classification/{id}/audit
+- POST /classification/bulk
+- POST /integration/nopcommerce/sync
+
+Include example request/response payloads.
+
+====================
+NOPCOMMERCE-SPECIFIC THINKING
+====================
+Be explicit about:
+- how a nopCommerce plugin would call the external service
+- where HS CODE should be shown in the nopCommerce admin/vendor UI
+- whether to persist confirmed HS CODE in core product fields, specification attributes, generic attributes, or custom extension tables
+- how to support bulk onboarding/import files
+- how to handle retries, sync failures, and partial saves
+- how to avoid tightly coupling business logic into the nopCommerce plugin
+
+====================
+OUTPUT FORMAT RULES
+====================
+Your response must be organized in this exact order:
+
+A. Brutally honest assessment
+B. Best nopCommerce integration strategy
+C. System boundaries
+D. End-to-end data flow
+E. Data ownership model
+F. Database schema
+G. API design
+H. Backend architecture
+I. nopCommerce plugin architecture
+J. Rule engine design
+K. Bulk onboarding/import strategy
+L. Local LLM integration boundaries
+M. Docker/local deployment
+N. MVP roadmap
+O. Risks and anti-patterns
+P. Final implementation notes
+
+====================
+ANTI-PATTERNS TO AVOID
+====================
+Do NOT:
+- build a standalone disconnected app without nopCommerce integration thinking
+- put all business logic inside the nopCommerce plugin
+- make the plugin the classification brain
+- make the LLM the core decision-maker
+- skip audit logging
+- skip manual override
+- skip bulk workflow considerations
+- hide integration failure modes
+- design a fragile architecture that breaks if local LLM is unavailable
+- optimize for demo UX over operational correctness
+
+====================
+CODING STYLE RULES
+====================
+- Use production-minded naming
+- Keep modules explicit and maintainable
+- Prefer clean service boundaries
+- Keep business logic testable outside nopCommerce
+- Minimize coupling
+- Keep v1 realistic and shippable
+
+====================
+FINAL TASK
+====================
+Now produce the full implementation-oriented architecture and code skeleton for this nopCommerce-integrated HS CODE recommendation system.
+Be rigorous, concrete, opinionated, and realistic.

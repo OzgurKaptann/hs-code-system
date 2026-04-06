@@ -1,0 +1,176 @@
+@using Nop.Plugin.Misc.HsCodeRecommendation.Controllers
+@model ConfigureModel
+@{
+    Layout = "_AdminLayout";
+    ViewBag.Title = "HS Code Recommendation — Configuration";
+}
+
+<div class="content-header clearfix">
+    <h1 class="pull-left">HS Code Recommendation Service</h1>
+    <div class="pull-right">
+        <a href="@Url.Action("Index", "HsReviewQueue")" class="btn btn-default">
+            <i class="fa fa-list"></i> Review Queue
+        </a>
+    </div>
+</div>
+
+<div class="content">
+
+    @* Service health status banner *@
+    @if (Model.IsHsServiceHealthy)
+    {
+        <div class="alert alert-success">
+            <i class="fa fa-check-circle"></i> @Model.HsServiceStatusMessage
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger">
+            <i class="fa fa-exclamation-triangle"></i> @Model.HsServiceStatusMessage
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(ViewBag.SaveResult?.ToString()))
+    {
+        <div class="alert alert-success">
+            <i class="fa fa-check"></i> @ViewBag.SaveResult
+        </div>
+    }
+
+    <form asp-action="Configure" method="post">
+        @Html.AntiForgeryToken()
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h3 class="panel-title">Service Connection Settings</h3>
+            </div>
+            <div class="panel-body">
+
+                <div class="form-group row">
+                    <div class="col-md-3">
+                        <label asp-for="HsServiceBaseUrl" class="col-form-label">
+                            hs-service Base URL
+                        </label>
+                    </div>
+                    <div class="col-md-9">
+                        <input asp-for="HsServiceBaseUrl" class="form-control"
+                               placeholder="http://localhost:8000" />
+                        <span class="text-muted small">
+                            No trailing slash. Must be reachable from the nopCommerce server.
+                        </span>
+                        <span asp-validation-for="HsServiceBaseUrl" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <div class="col-md-3">
+                        <label asp-for="NopIntegrationApiKey" class="col-form-label">
+                            Integration API Key
+                        </label>
+                    </div>
+                    <div class="col-md-9">
+                        <input asp-for="NopIntegrationApiKey" class="form-control"
+                               type="password" placeholder="nop-dev-key" />
+                        <span class="text-muted small">
+                            Must match NOP_INTEGRATION_API_KEY in hs-service environment.
+                        </span>
+                        <span asp-validation-for="NopIntegrationApiKey" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <div class="col-md-3">
+                        <label asp-for="RequestTimeoutSeconds" class="col-form-label">
+                            Request Timeout (seconds)
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <input asp-for="RequestTimeoutSeconds" class="form-control" type="number"
+                               min="1" max="60" />
+                        <span class="text-muted small">Default: 10</span>
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <div class="col-md-3">
+                        <label asp-for="MaxCandidates" class="col-form-label">
+                            Max Candidates
+                        </label>
+                    </div>
+                    <div class="col-md-3">
+                        <input asp-for="MaxCandidates" class="form-control" type="number"
+                               min="1" max="20" />
+                        <span class="text-muted small">Top N HS codes to show per product (1–20)</span>
+                    </div>
+                </div>
+
+            </div>
+            <div class="panel-footer">
+                <button type="submit" name="save" class="btn btn-primary">
+                    <i class="fa fa-save"></i> Save Settings
+                </button>
+            </div>
+        </div>
+    </form>
+
+    @* Implementation status table *@
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            <h3 class="panel-title">Implementation Status</h3>
+        </div>
+        <div class="panel-body">
+            <table class="table table-sm">
+                <thead>
+                    <tr><th>Feature</th><th>Status</th><th>Notes</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Service connectivity</td>
+                        <td><span class="label label-success">Done</span></td>
+                        <td>Health check and typed HTTP client</td>
+                    </tr>
+                    <tr>
+                        <td>Extension table (ProductHsCode)</td>
+                        <td><span class="label label-success">Done</span></td>
+                        <td>Created on plugin install via FluentMigrator migration</td>
+                    </tr>
+                    <tr>
+                        <td>Recommendation panel on product edit page</td>
+                        <td><span class="label label-success">Done</span></td>
+                        <td>Injected via widget zone — verify zone name for your nopCommerce version</td>
+                    </tr>
+                    <tr>
+                        <td>HS code write-back to nopCommerce</td>
+                        <td><span class="label label-success">Done</span></td>
+                        <td>Upsert to HsCode_ProductHsCode extension table</td>
+                    </tr>
+                    <tr>
+                        <td>Manual override + note</td>
+                        <td><span class="label label-success">Done</span></td>
+                        <td>Free-text HS code entry with override reason</td>
+                    </tr>
+                    <tr>
+                        <td>Audit trail page</td>
+                        <td><span class="label label-success">Done</span></td>
+                        <td>Linked from product panel, pulls from hs-service</td>
+                    </tr>
+                    <tr>
+                        <td>HS Review Queue</td>
+                        <td><span class="label label-success">Done</span></td>
+                        <td>Paginated, filterable queue at /Admin/HsReviewQueue</td>
+                    </tr>
+                    <tr>
+                        <td>Bulk import support</td>
+                        <td><span class="label label-warning">Foundation</span></td>
+                        <td>POST /integration/nopcommerce/sync endpoint in hs-service</td>
+                    </tr>
+                    <tr>
+                        <td>LLM integration</td>
+                        <td><span class="label label-default">Out of scope</span></td>
+                        <td>Deterministic engine only; LLM flag exists in data model</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>

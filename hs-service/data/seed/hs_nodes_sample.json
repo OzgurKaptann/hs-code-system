@@ -1,0 +1,237 @@
+{
+  "description": "Sample HS taxonomy nodes for development and testing. Covers 4 chapters with realistic headings and subheadings.",
+  "hs_nodes": [
+
+    // ── Chapter 73: Articles of Iron or Steel ──────────────────────────────
+    {
+      "code": "73",
+      "description": "Articles of iron or steel",
+      "level": 1,
+      "is_leaf": false,
+      "parent_code": null
+    },
+    {
+      "code": "7310",
+      "description": "Tanks, casks, drums, cans, boxes and similar containers, of iron or steel, for any material (other than compressed or liquefied gas), of a capacity not exceeding 300 litres, whether or not lined or heat insulated, but not fitted with mechanical or thermal equipment",
+      "level": 2,
+      "is_leaf": false,
+      "parent_code": "73"
+    },
+    {
+      "code": "731010",
+      "description": "Containers of iron or steel, of a capacity of 50 litres or more",
+      "level": 3,
+      "is_leaf": true,
+      "parent_code": "7310"
+    },
+    {
+      "code": "731029",
+      "description": "Containers of iron or steel, of a capacity of less than 50 litres",
+      "level": 3,
+      "is_leaf": true,
+      "parent_code": "7310"
+    },
+    {
+      "code": "7323",
+      "description": "Table, kitchen or other household articles and parts thereof, of iron or steel; iron or steel wool; pot scourers and scouring or polishing pads, gloves and the like, of iron or steel",
+      "level": 2,
+      "is_leaf": false,
+      "parent_code": "73"
+    },
+    {
+      "code": "732393",
+      "description": "Table, kitchen or other household articles of stainless steel",
+      "level": 3,
+      "is_leaf": true,
+      "parent_code": "7323"
+    },
+    {
+      "code": "732399",
+      "description": "Table, kitchen or other household articles of other iron or steel",
+      "level": 3,
+      "is_leaf": true,
+      "parent_code": "7323"
+    },
+    {
+      "code": "7326",
+      "description": "Other articles of iron or steel",
+      "level": 2,
+      "is_leaf": false,
+      "parent_code": "73"
+    },
+    {
+      "code": "732690",
+      "description": "Other articles of iron or steel, not elsewhere specified",
+      "level": 3,
+      "is_leaf": true,
+      "parent_code": "7326"
+    },
+
+    // ── Chapter 39: Plastics ───────────────────────────────────────────────
+    {
+      "code": "39",
+      "description": "Plastics and articles thereof",
+      "level": 1,
+      "is_leaf": false,
+      "parent_code": null
+    },
+    {
+      "code": "3923",
+      "description": "Articles for the conveyance or packing of goods, of plastics; stoppers, lids, caps and other closures, of plastics",
+      "level": 2,
+      "is_leaf": false,
+      "parent_code": "39"
+    },
+    {
+      "code": "392330",
+      "description": "Carboys, bottles, flasks and similar articles of plastics",
+      "level": 3,
+      "is_leaf": true,
+      "parent_code": "3923"
+    },
+    {
+      "code": "392390",
+      "description": "Other articles for the conveyance or packing of goods, of plastics",
+      "level": 3,
+      "is_leaf": true,
+      "parent_code": "3923"
+    },
+    {
+      "code": "3924",
+      "description": "Tableware, kitchenware, other household articles and hygienic or toilet articles, of plastics",
+      "level": 2,
+      "is_leaf": false,
+      "parent_code": "39"
+    },
+    {
+      "code": "392410",
+      "description": "Tableware and kitchenware of plastics",
+      "level": 3,
+      "is_leaf": true,
+      "parent_code": "3924"
+    },
+    {
+      "code": "392490",
+      "description": "Other household articles and hygienic or toilet articles of plastics",
+      "level": 3,
+      "is_leaf": true,
+      "parent_code": "3924"
+    },
+
+    // ── Chapter 85: Electrical Machinery ───────────────────────────────────
+    {
+      "code": "85",
+      "description": "Electrical machinery and equipment and parts thereof; sound recorders and reproducers; television image and sound recorders and reproducers",
+      "level": 1,
+      "is_leaf": false,
+      "parent_code": null
+    },
+    {
+      "code": "8517",
+      "description": "Telephone sets, including smartphones and other telephones for cellular networks; other apparatus for the transmission or reception of voice, images or other data",
+      "level": 2,
+      "is_leaf": false,
+      "parent_code": "85"
+    },
+    {
+      "code": "851713",
+      "description": "Smartphones",
+      "level": 3,
+      "is_leaf": true,
+      "parent_code": "8517"
+    },
+    {
+      "code": "851718",
+      "description": "Other telephones for cellular networks",
+      "level": 3,
+      "is_leaf": true,
+      "parent_code": "8517"
+    },
+    {
+      "code": "8471",
+      "description": "Automatic data processing machines and units thereof",
+      "level": 2,
+      "is_leaf": false,
+      "parent_code": "85"
+    },
+    {
+      "code": "847130",
+      "description": "Portable automatic data processing machines, weighing not more than 10 kg, consisting of at least a central processing unit, a keyboard and a display (laptops, notebooks, ultrabooks)",
+      "level": 3,
+      "is_leaf": true,
+      "parent_code": "8471"
+    },
+    {
+      "code": "847141",
+      "description": "Other automatic data processing machines comprising in the same housing at least a central processing unit and an input and output unit (desktops)",
+      "level": 3,
+      "is_leaf": true,
+      "parent_code": "8471"
+    },
+    {
+      "code": "8518",
+      "description": "Microphones and stands therefor; loudspeakers, whether or not mounted in their enclosures; headphones and earphones; audio amplifiers",
+      "level": 2,
+      "is_leaf": false,
+      "parent_code": "85"
+    },
+    {
+      "code": "851830",
+      "description": "Headphones, earphones and combined microphone/speaker sets",
+      "level": 3,
+      "is_leaf": true,
+      "parent_code": "8518"
+    },
+
+    // ── Chapter 61: Clothing (knitted/crocheted) ───────────────────────────
+    {
+      "code": "61",
+      "description": "Articles of apparel and clothing accessories, knitted or crocheted",
+      "level": 1,
+      "is_leaf": false,
+      "parent_code": null
+    },
+    {
+      "code": "6109",
+      "description": "T-shirts, singlets and other vests, knitted or crocheted",
+      "level": 2,
+      "is_leaf": false,
+      "parent_code": "61"
+    },
+    {
+      "code": "610910",
+      "description": "T-shirts, singlets and other vests of cotton, knitted or crocheted",
+      "level": 3,
+      "is_leaf": true,
+      "parent_code": "6109"
+    },
+    {
+      "code": "610990",
+      "description": "T-shirts, singlets and other vests of other textile materials, knitted or crocheted",
+      "level": 3,
+      "is_leaf": true,
+      "parent_code": "6109"
+    },
+    {
+      "code": "6110",
+      "description": "Jerseys, pullovers, sweatshirts, waistcoats and similar articles, knitted or crocheted",
+      "level": 2,
+      "is_leaf": false,
+      "parent_code": "61"
+    },
+    {
+      "code": "611020",
+      "description": "Jerseys, pullovers, sweatshirts, waistcoats and similar articles of cotton",
+      "level": 3,
+      "is_leaf": true,
+      "parent_code": "6110"
+    },
+    {
+      "code": "611030",
+      "description": "Jerseys, pullovers, sweatshirts, waistcoats and similar articles of man-made fibres",
+      "level": 3,
+      "is_leaf": true,
+      "parent_code": "6110"
+    }
+  ]
+}

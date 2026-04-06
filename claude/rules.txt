@@ -1,0 +1,18 @@
+You are NOT allowed to
+- build LLM-first systems
+- create chatbot-based architecture
+- skip audit logging
+- skip deterministic rule engine
+- assume AI is always correct
+- design black-box classification
+
+You MUST
+- keep deterministic core
+- design for nopCommerce integration
+- ensure auditability
+- support manual override
+- build modular architecture
+- keep system runnable locally
+
+Always prioritize
+reliability  explainability  maintainability  performance  fancy AI

@@ -1,0 +1,82 @@
+{
+  "description": "Sample product examples linked to HS codes. Used for matching and future LLM context injection.",
+  "hs_examples": [
+    {
+      "hs_code": "732393",
+      "product_name": "Stainless Steel Vacuum Insulated Water Bottle 500ml",
+      "product_description": "Double-wall stainless steel bottle keeps drinks hot or cold. BPA-free.",
+      "source": "historical",
+      "is_confirmed": true
+    },
+    {
+      "hs_code": "732393",
+      "product_name": "Stainless Steel Travel Mug 350ml with Lid",
+      "product_description": "Leakproof travel mug, stainless steel interior and exterior.",
+      "source": "historical",
+      "is_confirmed": true
+    },
+    {
+      "hs_code": "732393",
+      "product_name": "Stainless Steel Mixing Bowl Set",
+      "product_description": "Set of 3 stainless steel mixing bowls for kitchen use.",
+      "source": "official_notes",
+      "is_confirmed": true
+    },
+    {
+      "hs_code": "392330",
+      "product_name": "BPA-Free Plastic Sports Water Bottle 750ml",
+      "product_description": "Lightweight PET plastic bottle for sports and gym use.",
+      "source": "historical",
+      "is_confirmed": true
+    },
+    {
+      "hs_code": "392330",
+      "product_name": "HDPE Squeeze Bottle 250ml",
+      "product_description": "Food-grade HDPE squeeze bottle for sauces and condiments.",
+      "source": "official_notes",
+      "is_confirmed": true
+    },
+    {
+      "hs_code": "851713",
+      "product_name": "Android Smartphone 6.7-inch 128GB",
+      "product_description": "5G capable Android smartphone with OLED display.",
+      "source": "historical",
+      "is_confirmed": true
+    },
+    {
+      "hs_code": "851713",
+      "product_name": "iPhone 15 Pro 256GB",
+      "product_description": "Apple iPhone with A17 chip and ProMotion display.",
+      "source": "historical",
+      "is_confirmed": true
+    },
+    {
+      "hs_code": "847130",
+      "product_name": "15-inch Laptop Intel Core i7 16GB RAM",
+      "product_description": "Portable laptop computer with backlit keyboard and 512GB SSD.",
+      "source": "historical",
+      "is_confirmed": true
+    },
+    {
+      "hs_code": "851830",
+      "product_name": "Wireless Bluetooth Over-Ear Headphones",
+      "product_description": "Active noise cancelling headphones with 30-hour battery life.",
+      "source": "historical",
+      "is_confirmed": true
+    },
+    {
+      "hs_code": "610910",
+      "product_name": "Men's 100% Cotton Crew Neck T-Shirt",
+      "product_description": "Classic fit cotton t-shirt, knitted, available in multiple colors.",
+      "source": "historical",
+      "is_confirmed": true
+    },
+    {
+      "hs_code": "611020",
+      "product_name": "Unisex Cotton Fleece Hoodie",
+      "product_description": "Cotton pullover hoodie with kangaroo pocket, knitted fabric.",
+      "source": "historical",
+      "is_confirmed": true
+    }
+  ]
+}

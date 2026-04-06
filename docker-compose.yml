@@ -1,0 +1,83 @@
+version: "3.9"
+
+# ============================================================
+# HS Code Recommendation System - Local Development Stack
+# ============================================================
+# Services:
+#   - postgres: local PostgreSQL for hs-service
+#   - hs-service: FastAPI recommendation engine
+#
+# nopCommerce is NOT containerized here.
+# It runs separately (IIS/Kestrel on Windows or its own container).
+# nopCommerce connects to hs-service via HTTP on port 8000.
+# ============================================================
+
+services:
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: hs_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hs_codes}
+      POSTGRES_USER: ${POSTGRES_USER:-hs_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hs_secret}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hs_user} -d ${POSTGRES_DB:-hs_codes}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  hs-service:
+    build:
+      context: ./hs-service
+      dockerfile: Dockerfile
+    container_name: hs_service
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-hs_user}:${POSTGRES_PASSWORD:-hs_secret}@postgres:5432/${POSTGRES_DB:-hs_codes}
+      DATABASE_URL_SYNC: postgresql://${POSTGRES_USER:-hs_user}:${POSTGRES_PASSWORD:-hs_secret}@postgres:5432/${POSTGRES_DB:-hs_codes}
+      APP_ENV: ${APP_ENV:-development}
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-changeme-in-production}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      NOP_INTEGRATION_API_KEY: ${NOP_INTEGRATION_API_KEY:-nop-dev-key}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./hs-service:/app
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ============================================================
+  # FUTURE SERVICES (Phase 2+) - commented out intentionally
+  # ============================================================
+  #
+  # ollama:
+  #   image: ollama/ollama
+  #   container_name: hs_ollama
+  #   # Only enable when local LLM integration is needed.
+  #   # Core classification must work WITHOUT this service.
+  #
+  # pgadmin:
+  #   image: dpage/pgadmin4
+  #   # Dev convenience tool only. Not for production.
+  #
+  # nop-commerce:
+  #   # nopCommerce is typically managed separately.
+  #   # Add here only if you want a fully containerized dev stack.
+  # ============================================================
+
+volumes:
+  postgres_data:
+    driver: local

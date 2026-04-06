@@ -1,0 +1,170 @@
+{
+  "description": "Sample HS keywords. keyword_type: primary|synonym|exclusion. is_hard_exclusion: true = immediate disqualification.",
+  "hs_keywords": [
+
+    // ── 732393: Stainless steel household articles ─────────────────────────
+    { "hs_code": "732393", "keyword": "stainless steel",        "keyword_type": "primary",   "weight": 2.0 },
+    { "hs_code": "732393", "keyword": "stainless steel bottle", "keyword_type": "primary",   "weight": 2.5 },
+    { "hs_code": "732393", "keyword": "water bottle",           "keyword_type": "primary",   "weight": 1.8 },
+    { "hs_code": "732393", "keyword": "thermos",                "keyword_type": "synonym",   "weight": 1.5 },
+    { "hs_code": "732393", "keyword": "flask",                  "keyword_type": "synonym",   "weight": 1.2 },
+    { "hs_code": "732393", "keyword": "tumbler",                "keyword_type": "synonym",   "weight": 1.2 },
+    { "hs_code": "732393", "keyword": "mug",                    "keyword_type": "primary",   "weight": 1.0 },
+    { "hs_code": "732393", "keyword": "kitchen",                "keyword_type": "primary",   "weight": 0.8 },
+    { "hs_code": "732393", "keyword": "insulated",              "keyword_type": "primary",   "weight": 1.0 },
+    { "hs_code": "732393", "keyword": "vacuum insulated",       "keyword_type": "primary",   "weight": 1.5 },
+    { "hs_code": "732393", "keyword": "double wall",            "keyword_type": "primary",   "weight": 1.2 },
+    { "hs_code": "732393", "keyword": "cookware",               "keyword_type": "primary",   "weight": 0.8 },
+    { "hs_code": "732393", "keyword": "steel utensil",          "keyword_type": "primary",   "weight": 1.2 },
+    // Hard exclusions: plastic materials are fundamentally incompatible with this code
+    { "hs_code": "732393", "keyword": "plastic",       "keyword_type": "exclusion", "weight": 2.0, "is_hard_exclusion": true },
+    { "hs_code": "732393", "keyword": "polyethylene",  "keyword_type": "exclusion", "weight": 2.0, "is_hard_exclusion": true },
+    { "hs_code": "732393", "keyword": "polypropylene", "keyword_type": "exclusion", "weight": 2.0, "is_hard_exclusion": true },
+    { "hs_code": "732393", "keyword": "pet bottle",    "keyword_type": "exclusion", "weight": 2.0, "is_hard_exclusion": true },
+    // Soft exclusion: wood could indicate a different household article code
+    { "hs_code": "732393", "keyword": "wood",          "keyword_type": "exclusion", "weight": 1.0, "is_hard_exclusion": false },
+
+    // ── 732399: Other iron/steel household articles ────────────────────────
+    { "hs_code": "732399", "keyword": "iron",          "keyword_type": "primary",   "weight": 1.5 },
+    { "hs_code": "732399", "keyword": "cast iron",     "keyword_type": "primary",   "weight": 2.0 },
+    { "hs_code": "732399", "keyword": "kitchen",       "keyword_type": "primary",   "weight": 0.8 },
+    { "hs_code": "732399", "keyword": "household",     "keyword_type": "primary",   "weight": 0.7 },
+    { "hs_code": "732399", "keyword": "cookware",      "keyword_type": "primary",   "weight": 1.0 },
+    { "hs_code": "732399", "keyword": "steel bowl",    "keyword_type": "primary",   "weight": 1.2 },
+    { "hs_code": "732399", "keyword": "steel tray",    "keyword_type": "primary",   "weight": 1.2 },
+    { "hs_code": "732399", "keyword": "stainless steel","keyword_type": "exclusion", "weight": 1.5, "is_hard_exclusion": false },
+
+    // ── 731029: Small steel containers (<50L) ─────────────────────────────
+    { "hs_code": "731029", "keyword": "steel container",   "keyword_type": "primary",   "weight": 1.8 },
+    { "hs_code": "731029", "keyword": "steel can",         "keyword_type": "primary",   "weight": 1.5 },
+    { "hs_code": "731029", "keyword": "steel drum",        "keyword_type": "primary",   "weight": 1.5 },
+    { "hs_code": "731029", "keyword": "steel tin",         "keyword_type": "primary",   "weight": 1.5 },
+    { "hs_code": "731029", "keyword": "airtight container","keyword_type": "synonym",   "weight": 1.0 },
+
+    // ── 731010: Large steel containers (>=50L) ────────────────────────────
+    { "hs_code": "731010", "keyword": "steel tank",        "keyword_type": "primary",   "weight": 2.0 },
+    { "hs_code": "731010", "keyword": "steel barrel",      "keyword_type": "primary",   "weight": 1.8 },
+    { "hs_code": "731010", "keyword": "steel cask",        "keyword_type": "primary",   "weight": 1.8 },
+    { "hs_code": "731010", "keyword": "industrial container","keyword_type": "primary",  "weight": 1.5 },
+
+    // ── 732690: Other steel articles ──────────────────────────────────────
+    { "hs_code": "732690", "keyword": "steel bracket",     "keyword_type": "primary",   "weight": 1.5 },
+    { "hs_code": "732690", "keyword": "steel hook",        "keyword_type": "primary",   "weight": 1.5 },
+    { "hs_code": "732690", "keyword": "steel fitting",     "keyword_type": "primary",   "weight": 1.5 },
+    { "hs_code": "732690", "keyword": "metal part",        "keyword_type": "synonym",   "weight": 0.8 },
+
+    // ── 392330: Plastic bottles and flasks ────────────────────────────────
+    { "hs_code": "392330", "keyword": "plastic bottle",    "keyword_type": "primary",   "weight": 2.5 },
+    { "hs_code": "392330", "keyword": "plastic flask",     "keyword_type": "primary",   "weight": 2.0 },
+    { "hs_code": "392330", "keyword": "plastic container", "keyword_type": "primary",   "weight": 1.8 },
+    { "hs_code": "392330", "keyword": "pet bottle",        "keyword_type": "primary",   "weight": 2.0 },
+    { "hs_code": "392330", "keyword": "hdpe bottle",       "keyword_type": "primary",   "weight": 2.0 },
+    { "hs_code": "392330", "keyword": "water bottle",      "keyword_type": "synonym",   "weight": 1.0 },
+    { "hs_code": "392330", "keyword": "squeeze bottle",    "keyword_type": "synonym",   "weight": 1.2 },
+    { "hs_code": "392330", "keyword": "plastic",           "keyword_type": "primary",   "weight": 0.8 },
+    { "hs_code": "392330", "keyword": "bpa free",          "keyword_type": "synonym",   "weight": 1.0 },
+    // Hard exclusions: metal materials cannot be plastic
+    { "hs_code": "392330", "keyword": "stainless steel",   "keyword_type": "exclusion", "weight": 2.0, "is_hard_exclusion": true },
+    { "hs_code": "392330", "keyword": "aluminum",          "keyword_type": "exclusion", "weight": 2.0, "is_hard_exclusion": true },
+    { "hs_code": "392330", "keyword": "glass",             "keyword_type": "exclusion", "weight": 1.5, "is_hard_exclusion": true },
+
+    // ── 392410: Plastic tableware / kitchenware ────────────────────────────
+    { "hs_code": "392410", "keyword": "plastic tableware", "keyword_type": "primary",   "weight": 2.0 },
+    { "hs_code": "392410", "keyword": "plastic plate",     "keyword_type": "primary",   "weight": 2.0 },
+    { "hs_code": "392410", "keyword": "plastic bowl",      "keyword_type": "primary",   "weight": 1.8 },
+    { "hs_code": "392410", "keyword": "plastic cup",       "keyword_type": "primary",   "weight": 1.8 },
+    { "hs_code": "392410", "keyword": "melamine",          "keyword_type": "primary",   "weight": 2.0 },
+    { "hs_code": "392410", "keyword": "kitchen plastic",   "keyword_type": "synonym",   "weight": 1.0 },
+    { "hs_code": "392410", "keyword": "stainless steel",   "keyword_type": "exclusion", "weight": 2.0, "is_hard_exclusion": true },
+
+    // ── 851713: Smartphones ───────────────────────────────────────────────
+    { "hs_code": "851713", "keyword": "smartphone",        "keyword_type": "primary",   "weight": 3.0 },
+    { "hs_code": "851713", "keyword": "mobile phone",      "keyword_type": "primary",   "weight": 2.5 },
+    { "hs_code": "851713", "keyword": "cell phone",        "keyword_type": "primary",   "weight": 2.5 },
+    { "hs_code": "851713", "keyword": "cellular phone",    "keyword_type": "primary",   "weight": 2.5 },
+    { "hs_code": "851713", "keyword": "android",           "keyword_type": "synonym",   "weight": 1.5 },
+    { "hs_code": "851713", "keyword": "iphone",            "keyword_type": "synonym",   "weight": 1.5 },
+    { "hs_code": "851713", "keyword": "5g phone",          "keyword_type": "synonym",   "weight": 1.5 },
+    { "hs_code": "851713", "keyword": "touchscreen phone", "keyword_type": "primary",   "weight": 1.8 },
+    { "hs_code": "851713", "keyword": "phone",             "keyword_type": "primary",   "weight": 1.0 },
+    // Hard exclusions: landline/tablet are different headings
+    { "hs_code": "851713", "keyword": "landline",          "keyword_type": "exclusion", "weight": 2.0, "is_hard_exclusion": true },
+    { "hs_code": "851713", "keyword": "tablet",            "keyword_type": "exclusion", "weight": 1.5, "is_hard_exclusion": true },
+    // Soft exclusion: "cordless" might still be a mobile, just penalty
+    { "hs_code": "851713", "keyword": "cordless phone",    "keyword_type": "exclusion", "weight": 1.2, "is_hard_exclusion": false },
+
+    // ── 847130: Laptops and notebooks ─────────────────────────────────────
+    { "hs_code": "847130", "keyword": "laptop",            "keyword_type": "primary",   "weight": 3.0 },
+    { "hs_code": "847130", "keyword": "notebook computer", "keyword_type": "primary",   "weight": 2.8 },
+    { "hs_code": "847130", "keyword": "ultrabook",         "keyword_type": "primary",   "weight": 2.5 },
+    { "hs_code": "847130", "keyword": "portable computer", "keyword_type": "primary",   "weight": 2.0 },
+    { "hs_code": "847130", "keyword": "macbook",           "keyword_type": "synonym",   "weight": 1.5 },
+    { "hs_code": "847130", "keyword": "chromebook",        "keyword_type": "synonym",   "weight": 1.5 },
+    { "hs_code": "847130", "keyword": "laptop computer",   "keyword_type": "primary",   "weight": 2.8 },
+    // Hard exclusions
+    { "hs_code": "847130", "keyword": "desktop",           "keyword_type": "exclusion", "weight": 2.0, "is_hard_exclusion": true },
+    { "hs_code": "847130", "keyword": "tablet",            "keyword_type": "exclusion", "weight": 2.0, "is_hard_exclusion": true },
+    { "hs_code": "847130", "keyword": "smartphone",        "keyword_type": "exclusion", "weight": 2.0, "is_hard_exclusion": true },
+
+    // ── 847141: Desktop computers ─────────────────────────────────────────
+    { "hs_code": "847141", "keyword": "desktop computer",   "keyword_type": "primary",  "weight": 3.0 },
+    { "hs_code": "847141", "keyword": "desktop",            "keyword_type": "primary",  "weight": 2.0 },
+    { "hs_code": "847141", "keyword": "tower pc",           "keyword_type": "primary",  "weight": 2.5 },
+    { "hs_code": "847141", "keyword": "workstation",        "keyword_type": "primary",  "weight": 2.0 },
+    { "hs_code": "847141", "keyword": "all in one computer","keyword_type": "synonym",  "weight": 1.8 },
+    { "hs_code": "847141", "keyword": "imac",               "keyword_type": "synonym",  "weight": 1.5 },
+    // Hard exclusions
+    { "hs_code": "847141", "keyword": "laptop",             "keyword_type": "exclusion", "weight": 2.0, "is_hard_exclusion": true },
+    { "hs_code": "847141", "keyword": "portable",           "keyword_type": "exclusion", "weight": 1.5, "is_hard_exclusion": false },
+
+    // ── 851830: Headphones and earphones ──────────────────────────────────
+    { "hs_code": "851830", "keyword": "headphones",              "keyword_type": "primary",  "weight": 3.0 },
+    { "hs_code": "851830", "keyword": "earphones",               "keyword_type": "primary",  "weight": 3.0 },
+    { "hs_code": "851830", "keyword": "earbuds",                 "keyword_type": "primary",  "weight": 2.8 },
+    { "hs_code": "851830", "keyword": "in-ear headphones",       "keyword_type": "primary",  "weight": 2.5 },
+    { "hs_code": "851830", "keyword": "over-ear headphones",     "keyword_type": "primary",  "weight": 2.5 },
+    { "hs_code": "851830", "keyword": "wireless headphones",     "keyword_type": "synonym",  "weight": 2.0 },
+    { "hs_code": "851830", "keyword": "bluetooth headphones",    "keyword_type": "synonym",  "weight": 2.0 },
+    { "hs_code": "851830", "keyword": "noise cancelling",        "keyword_type": "synonym",  "weight": 1.5 },
+    { "hs_code": "851830", "keyword": "headset",                 "keyword_type": "synonym",  "weight": 1.5 },
+    { "hs_code": "851830", "keyword": "airpods",                 "keyword_type": "synonym",  "weight": 1.5 },
+
+    // ── 610910: Cotton t-shirts ────────────────────────────────────────────
+    { "hs_code": "610910", "keyword": "t-shirt",              "keyword_type": "primary",   "weight": 2.5 },
+    { "hs_code": "610910", "keyword": "tee shirt",            "keyword_type": "synonym",   "weight": 2.0 },
+    { "hs_code": "610910", "keyword": "cotton t-shirt",       "keyword_type": "primary",   "weight": 3.0 },
+    { "hs_code": "610910", "keyword": "cotton tee",           "keyword_type": "primary",   "weight": 2.5 },
+    { "hs_code": "610910", "keyword": "cotton",               "keyword_type": "primary",   "weight": 1.0 },
+    { "hs_code": "610910", "keyword": "crew neck",            "keyword_type": "synonym",   "weight": 0.8 },
+    { "hs_code": "610910", "keyword": "graphic tee",          "keyword_type": "synonym",   "weight": 1.0 },
+    { "hs_code": "610910", "keyword": "knitted",              "keyword_type": "primary",   "weight": 0.5 },
+    // Hard exclusions: synthetic material is a different subheading
+    { "hs_code": "610910", "keyword": "polyester",            "keyword_type": "exclusion", "weight": 2.0, "is_hard_exclusion": true },
+    { "hs_code": "610910", "keyword": "nylon",                "keyword_type": "exclusion", "weight": 2.0, "is_hard_exclusion": true },
+    { "hs_code": "610910", "keyword": "polypropylene shirt",  "keyword_type": "exclusion", "weight": 2.0, "is_hard_exclusion": true },
+
+    // ── 610990: Other material t-shirts ───────────────────────────────────
+    { "hs_code": "610990", "keyword": "t-shirt",              "keyword_type": "primary",   "weight": 1.5 },
+    { "hs_code": "610990", "keyword": "polyester t-shirt",    "keyword_type": "primary",   "weight": 3.0 },
+    { "hs_code": "610990", "keyword": "synthetic t-shirt",    "keyword_type": "primary",   "weight": 2.5 },
+    { "hs_code": "610990", "keyword": "polyester",            "keyword_type": "primary",   "weight": 1.5 },
+    { "hs_code": "610990", "keyword": "nylon shirt",          "keyword_type": "primary",   "weight": 1.5 },
+    { "hs_code": "610990", "keyword": "performance shirt",    "keyword_type": "synonym",   "weight": 1.0 },
+    { "hs_code": "610990", "keyword": "dry fit",              "keyword_type": "synonym",   "weight": 1.2 },
+    { "hs_code": "610990", "keyword": "moisture wicking",     "keyword_type": "synonym",   "weight": 1.0 },
+    // Hard exclusion: cotton is 610910
+    { "hs_code": "610990", "keyword": "cotton t-shirt",       "keyword_type": "exclusion", "weight": 2.0, "is_hard_exclusion": true },
+    { "hs_code": "610990", "keyword": "100% cotton",          "keyword_type": "exclusion", "weight": 2.0, "is_hard_exclusion": true },
+
+    // ── 611020: Cotton sweatshirts and pullovers ───────────────────────────
+    { "hs_code": "611020", "keyword": "sweatshirt",           "keyword_type": "primary",   "weight": 2.5 },
+    { "hs_code": "611020", "keyword": "pullover",             "keyword_type": "primary",   "weight": 2.0 },
+    { "hs_code": "611020", "keyword": "hoodie",               "keyword_type": "synonym",   "weight": 2.0 },
+    { "hs_code": "611020", "keyword": "cotton sweatshirt",    "keyword_type": "primary",   "weight": 3.0 },
+    { "hs_code": "611020", "keyword": "cotton hoodie",        "keyword_type": "primary",   "weight": 2.8 },
+    { "hs_code": "611020", "keyword": "cotton",               "keyword_type": "primary",   "weight": 0.8 },
+    { "hs_code": "611020", "keyword": "fleece",               "keyword_type": "synonym",   "weight": 1.0 },
+    { "hs_code": "611020", "keyword": "polyester",            "keyword_type": "exclusion", "weight": 2.0, "is_hard_exclusion": true }
+
+  ]
+}

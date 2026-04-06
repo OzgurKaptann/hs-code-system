@@ -1,0 +1,217 @@
+@model Nop.Plugin.Misc.HsCodeRecommendation.Models.HsReviewQueueModel
+@{
+    Layout = "_AdminLayout";
+    ViewBag.Title = "HS Code Review Queue";
+}
+
+<div class="content-header clearfix">
+    <h1 class="pull-left">
+        <i class="fa fa-tags"></i> HS Code Review Queue
+    </h1>
+    <div class="pull-right">
+        <a href="@Url.Action("Configure", "HsCodeAdmin")" class="btn btn-default">
+            <i class="fa fa-cog"></i> Settings
+        </a>
+    </div>
+</div>
+
+<div class="content">
+
+    @if (!Model.IsHsServiceAvailable)
+    {
+        <div class="alert alert-danger">
+            <i class="fa fa-exclamation-triangle"></i>
+            <strong>hs-service is unavailable.</strong> @Model.ServiceStatusMessage
+        </div>
+    }
+
+    @* Filter form *@
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <form asp-action="Index" method="post">
+                @Html.AntiForgeryToken()
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <label>Status Filter</label>
+                            <select name="StatusFilter" class="form-control">
+                                <option value="unconfirmed" selected="@(Model.StatusFilter == "unconfirmed")">
+                                    Unconfirmed (all pending/failed)
+                                </option>
+                                <option value="recommended" selected="@(Model.StatusFilter == "recommended")">
+                                    Recommended — awaiting confirmation
+                                </option>
+                                <option value="pending" selected="@(Model.StatusFilter == "pending")">
+                                    Pending — no recommendations yet
+                                </option>
+                                <option value="confirmed" selected="@(Model.StatusFilter == "confirmed")">
+                                    Confirmed
+                                </option>
+                                <option value="failed" selected="@(Model.StatusFilter == "failed")">
+                                    Failed
+                                </option>
+                                <option value="" selected="@(string.IsNullOrEmpty(Model.StatusFilter))">
+                                    All
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            <label>Page Size</label>
+                            <select name="PageSize" class="form-control">
+                                <option value="20" selected="@(Model.PageSize == 20)">20</option>
+                                <option value="50" selected="@(Model.PageSize == 50)">50</option>
+                                <option value="100" selected="@(Model.PageSize == 100)">100</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-2" style="padding-top: 25px;">
+                        <button type="submit" name="apply-filter" class="btn btn-primary">
+                            <i class="fa fa-filter"></i> Apply
+                        </button>
+                    </div>
+                    <div class="col-sm-4 text-right" style="padding-top: 25px;">
+                        <span class="text-muted">
+                            Showing @Model.Items.Count of @Model.TotalCount total
+                            (Page @(Model.PageIndex + 1) of @Model.TotalPages)
+                        </span>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @* Results table *@
+    <div class="panel panel-default">
+        <div class="panel-body" style="overflow-x: auto;">
+            @if (!Model.Items.Any())
+            {
+                <div class="text-center text-muted" style="padding: 32px;">
+                    <i class="fa fa-check-circle fa-3x"></i>
+                    <p>No items match the current filter.</p>
+                </div>
+            }
+            else
+            {
+                <table class="table table-bordered table-hover table-sm">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>hs-service Status</th>
+                            <th>Top Candidate</th>
+                            <th>Confirmed Code</th>
+                            <th>nop Sync</th>
+                            <th>Source</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Items)
+                        {
+                            <tr class="@(row.NeedsAction ? "warning" : "")">
+                                <td>
+                                    <a href="/Admin/Product/Edit/@row.NopProductId" target="_blank">
+                                        @row.ProductName
+                                    </a>
+                                    <br />
+                                    <small class="text-muted">ID: @row.NopProductId</small>
+                                    @if (!string.IsNullOrEmpty(row.NopVendorId))
+                                    {
+                                        <br /><small class="text-muted">Vendor: @row.NopVendorId</small>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="label @row.StatusBadgeClass">@row.Status</span>
+                                    @if (row.CandidateCount > 0)
+                                    {
+                                        <br /><small class="text-muted">@row.CandidateCount candidate(s)</small>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(row.TopHsCode))
+                                    {
+                                        <strong>@row.TopHsCode</strong>
+                                        @if (!string.IsNullOrEmpty(row.TopConfidence))
+                                        {
+                                            <span class="label label-default">@row.TopConfidence</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(row.ConfirmedHsCode))
+                                    {
+                                        <strong>@row.ConfirmedHsCode</strong>
+                                        <br />
+                                        <small class="text-muted">@row.ConfirmedSelectionType</small>
+                                        @if (!string.IsNullOrEmpty(row.ConfirmedBy))
+                                        {
+                                            <br /><small class="text-muted">by @row.ConfirmedBy</small>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (row.HasLocalRecord)
+                                    {
+                                        <span class="label @row.LocalSyncBadgeClass">@(row.LocalSyncStatus ?? "?")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">No local record</span>
+                                    }
+                                </td>
+                                <td>
+                                    <small>@row.RequestSource</small>
+                                    @if (!string.IsNullOrEmpty(row.RequestedBy))
+                                    {
+                                        <br /><small class="text-muted">@row.RequestedBy</small>
+                                    }
+                                </td>
+                                <td>
+                                    <small>@row.CreatedAt.ToString("yyyy-MM-dd HH:mm")</small>
+                                </td>
+                                <td>
+                                    <a href="/Admin/Product/Edit/@row.NopProductId"
+                                       class="btn btn-xs btn-primary" title="Open product edit page">
+                                        <i class="fa fa-edit"></i> Review
+                                    </a>
+                                    <a href="@Url.Action("AuditTrail", "HsCodeAdmin", new { requestId = row.ClassificationRequestId })"
+                                       class="btn btn-xs btn-default" target="_blank" title="View audit trail">
+                                        <i class="fa fa-history"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                @* Pagination *@
+                @if (Model.TotalPages > 1)
+                {
+                    <nav>
+                        <ul class="pagination pagination-sm">
+                            @for (int i = 0; i < Model.TotalPages; i++)
+                            {
+                                <li class="@(i == Model.PageIndex ? "active" : "")">
+                                    <a href="@Url.Action("Index", new { statusFilter = Model.StatusFilter, pageIndex = i, pageSize = Model.PageSize })">
+                                        @(i + 1)
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            }
+        </div>
+    </div>
+
+</div>

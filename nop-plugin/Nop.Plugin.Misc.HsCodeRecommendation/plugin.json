@@ -1,0 +1,11 @@
+{
+  "Group": "Misc",
+  "FriendlyName": "HS Code Recommendation",
+  "SystemName": "Misc.HsCodeRecommendation",
+  "Version": "1.0.0",
+  "SupportedVersions": [ "4.70" ],
+  "Author": "Your Organization",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Misc.HsCodeRecommendation.dll",
+  "Description": "Integrates the local HS Code recommendation service into nopCommerce product/vendor onboarding workflows."
+}

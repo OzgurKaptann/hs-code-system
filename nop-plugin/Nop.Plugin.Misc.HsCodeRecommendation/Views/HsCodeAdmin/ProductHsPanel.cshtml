@@ -1,0 +1,440 @@
+@model Nop.Plugin.Misc.HsCodeRecommendation.Models.ProductHsPanelModel
+@{
+    var antiForgeryToken = Html.AntiForgeryToken();
+}
+
+@* hs-service unavailability banner *@
+@if (!Model.IsHsServiceAvailable)
+{
+    <div class="alert alert-warning">
+        <i class="fa fa-exclamation-triangle"></i>
+        <strong>hs-service is unreachable.</strong>
+        @Model.ServiceStatusMessage
+    </div>
+}
+
+@* Current confirmed code block *@
+@if (Model.HasConfirmedCode)
+{
+    <div class="alert alert-success hs-confirmed-block" id="hs-confirmed-block">
+        <div class="row">
+            <div class="col-sm-8">
+                <strong>Confirmed HS Code:</strong>
+                <span class="hs-code-display" style="font-size: 1.3em; font-weight: bold; margin-left: 8px;">
+                    @Model.ConfirmedHsCode
+                </span>
+                <span class="label label-default" style="margin-left: 6px;">
+                    @Model.SelectionTypeBadge
+                </span>
+                <span class="label @(Model.SyncStatus == "ok" ? "label-success" : Model.SyncStatus == "failed" ? "label-danger" : "label-warning")"
+                      style="margin-left: 4px;">
+                    @Model.SyncStatusBadge
+                </span>
+                <br />
+                <small class="text-muted">
+                    Confirmed by @(Model.ConfirmedBy ?? "unknown")
+                    on @(Model.ConfirmedAtUtc?.ToString("yyyy-MM-dd HH:mm") ?? "—") UTC
+                    @if (!string.IsNullOrEmpty(Model.Note))
+                    {
+                        <span>| Note: @Model.Note</span>
+                    }
+                </small>
+            </div>
+            <div class="col-sm-4 text-right">
+                @if (Model.ClassificationRequestId.HasValue)
+                {
+                    <a href="@Url.Action("AuditTrail", "HsCodeAdmin", new { requestId = Model.ClassificationRequestId })"
+                       class="btn btn-xs btn-default" target="_blank">
+                        <i class="fa fa-history"></i> Audit Trail
+                    </a>
+                }
+                <button type="button" class="btn btn-xs btn-warning" id="hs-btn-reclassify">
+                    <i class="fa fa-refresh"></i> Reclassify
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@* Recommendation panel — shown when candidates are available OR when no confirmed code *@
+<div id="hs-recommendation-panel">
+
+    @* Trigger button (shown when no candidates loaded yet) *@
+    @if (!Model.Candidates.Any() && !Model.HasConfirmedCode)
+    {
+        <div class="text-center" style="padding: 16px 0;">
+            <button type="button" class="btn btn-primary" id="hs-btn-get-recommendations"
+                    @(Model.IsHsServiceAvailable ? "" : "disabled")>
+                <i class="fa fa-magic"></i> Get HS Code Recommendations
+            </button>
+            <p class="text-muted" style="margin-top: 8px; font-size: 0.9em;">
+                The classification engine will analyse the product name, description, and category.
+            </p>
+        </div>
+    }
+    else if (!Model.Candidates.Any() && Model.HasConfirmedCode)
+    {
+        <div class="text-center" style="padding: 8px 0;">
+            <button type="button" class="btn btn-default btn-sm" id="hs-btn-get-recommendations"
+                    @(Model.IsHsServiceAvailable ? "" : "disabled")>
+                <i class="fa fa-refresh"></i> Get New Recommendations
+            </button>
+        </div>
+    }
+
+    @* Candidate list *@
+    <div id="hs-candidates-area" style="@(Model.Candidates.Any() ? "" : "display:none;")">
+        <div id="hs-loading-spinner" style="display:none; text-align:center; padding:16px;">
+            <i class="fa fa-spinner fa-spin fa-2x"></i>
+            <p class="text-muted">Running classification engine...</p>
+        </div>
+
+        <div id="hs-candidates-list">
+            @if (Model.Candidates.Any())
+            {
+                <p class="text-muted" style="font-size: 0.85em; margin-bottom: 8px;">
+                    @Model.Candidates.Count candidate(s) found. Select one to confirm, or enter a code manually below.
+                </p>
+                <table class="table table-bordered table-sm" id="hs-candidates-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>HS Code</th>
+                            <th>Description</th>
+                            <th>Confidence</th>
+                            <th>Score</th>
+                            <th>Explanation</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.Candidates)
+                        {
+                            <tr>
+                                <td>@c.Rank</td>
+                                <td><strong>@c.HsCode</strong></td>
+                                <td>@c.Description</td>
+                                <td>
+                                    <span class="label @c.ConfidenceBadgeClass">@c.ConfidenceLabel</span>
+                                    @if (c.IsLlmAssisted)
+                                    {
+                                        <span class="label label-info" title="LLM-assisted ranking">AI</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="progress" style="margin-bottom:0; min-width:80px;">
+                                        <div class="progress-bar" style="width: @c.ScorePercent%">@c.ScorePercent%</div>
+                                    </div>
+                                </td>
+                                <td style="font-size: 0.85em; color: #666;">@c.Explanation</td>
+                                <td>
+                                    <button type="button"
+                                            class="btn btn-xs btn-success hs-btn-accept-candidate"
+                                            data-prediction-id="@c.PredictionId"
+                                            data-hs-code="@c.HsCode">
+                                        <i class="fa fa-check"></i> Accept
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    @* Manual override / search *@
+    <div id="hs-manual-section" style="margin-top: 16px;">
+        <div class="form-inline">
+            <div class="form-group">
+                <label for="hs-manual-search" style="margin-right: 6px;">
+                    Search HS codes:
+                </label>
+                <input type="text" id="hs-manual-search" class="form-control input-sm"
+                       placeholder="e.g. steel, bottle, textile..." style="width: 220px;" />
+                <button type="button" class="btn btn-default btn-sm" id="hs-btn-search"
+                        style="margin-left: 4px;">
+                    <i class="fa fa-search"></i>
+                </button>
+            </div>
+            <div class="form-group" style="margin-left: 16px;">
+                <label for="hs-manual-code" style="margin-right: 6px;">
+                    Enter code manually:
+                </label>
+                <input type="text" id="hs-manual-code" class="form-control input-sm"
+                       placeholder="e.g. 731020" maxlength="10" style="width: 120px;" />
+                <button type="button" class="btn btn-warning btn-sm" id="hs-btn-manual-confirm"
+                        style="margin-left: 4px;">
+                    <i class="fa fa-save"></i> Confirm Override
+                </button>
+            </div>
+        </div>
+        <div id="hs-search-results" style="display:none; margin-top: 8px;"></div>
+    </div>
+
+    @* Note field (shown when confirming) *@
+    <div id="hs-note-section" style="margin-top: 12px; display:none;">
+        <div class="form-group">
+            <label for="hs-note-input">Override reason / note (optional):</label>
+            <input type="text" id="hs-note-input" class="form-control input-sm"
+                   placeholder="Reason for manual override or additional context..." maxlength="500" />
+        </div>
+    </div>
+
+    @* Status messages *@
+    <div id="hs-status-message" style="margin-top: 8px; display:none;"></div>
+
+</div>
+
+@* Hidden state fields *@
+<input type="hidden" id="hs-product-id" value="@Model.NopProductId" />
+<input type="hidden" id="hs-request-id" value="@Model.ClassificationRequestId" />
+
+<script>
+// HS Code Panel — inline script scoped to this partial.
+// No global pollution: everything is in an IIFE.
+(function () {
+    "use strict";
+
+    var productId = parseInt(document.getElementById("hs-product-id").value, 10);
+    var requestId = document.getElementById("hs-request-id").value || null;
+
+    var urls = {
+        recommend:    "@Url.Action("RequestRecommendations", "HsCodeAdmin")",
+        confirm:      "@Url.Action("ConfirmHsCode", "HsCodeAdmin")",
+        search:       "@Url.Action("SearchHsCodes", "HsCodeAdmin")",
+    };
+
+    // ---------------------------------------------------------------
+    // Utility
+    // ---------------------------------------------------------------
+
+    function showStatus(msg, type) {
+        var el = document.getElementById("hs-status-message");
+        el.className = "alert alert-" + (type || "info");
+        el.innerHTML = msg;
+        el.style.display = "block";
+        setTimeout(function () { el.style.display = "none"; }, 5000);
+    }
+
+    function setLoading(loading) {
+        var spinner = document.getElementById("hs-loading-spinner");
+        var btnGet = document.getElementById("hs-btn-get-recommendations");
+        if (spinner) spinner.style.display = loading ? "block" : "none";
+        if (btnGet) btnGet.disabled = loading;
+    }
+
+    function postJson(url, data) {
+        return fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-Requested-With": "XMLHttpRequest",
+                "RequestVerificationToken": (document.querySelector("input[name=__RequestVerificationToken]") || {}).value || ""
+            },
+            body: JSON.stringify(data)
+        }).then(function (r) { return r.json(); });
+    }
+
+    // ---------------------------------------------------------------
+    // Get recommendations
+    // ---------------------------------------------------------------
+
+    function renderCandidates(candidates) {
+        var area = document.getElementById("hs-candidates-area");
+        var list = document.getElementById("hs-candidates-list");
+        area.style.display = "block";
+
+        if (!candidates || candidates.length === 0) {
+            list.innerHTML = '<p class="text-muted">No candidates found. Try a manual search or enter a code directly.</p>';
+            return;
+        }
+
+        var rows = candidates.map(function (c) {
+            return '<tr>' +
+                '<td>' + c.rank + '</td>' +
+                '<td><strong>' + escHtml(c.hsCode) + '</strong></td>' +
+                '<td>' + escHtml(c.description) + '</td>' +
+                '<td><span class="label ' + escHtml(c.confidenceBadgeClass) + '">' + escHtml(c.confidenceLabel) + '</span>' +
+                (c.isLlmAssisted ? ' <span class="label label-info" title="LLM-assisted">AI</span>' : '') +
+                '</td>' +
+                '<td><div class="progress" style="margin-bottom:0;min-width:80px;">' +
+                '<div class="progress-bar" style="width:' + c.scorePercent + '%">' + c.scorePercent + '%</div></div></td>' +
+                '<td style="font-size:0.85em;color:#666;">' + escHtml(c.explanation || "") + '</td>' +
+                '<td><button type="button" class="btn btn-xs btn-success hs-btn-accept-candidate" ' +
+                'data-prediction-id="' + escHtml(c.predictionId) + '" data-hs-code="' + escHtml(c.hsCode) + '">' +
+                '<i class="fa fa-check"></i> Accept</button></td>' +
+                '</tr>';
+        });
+
+        list.innerHTML =
+            '<p class="text-muted" style="font-size:0.85em;margin-bottom:8px;">' +
+            candidates.length + ' candidate(s). Accept one or enter a code manually below.</p>' +
+            '<table class="table table-bordered table-sm">' +
+            '<thead><tr><th>#</th><th>HS Code</th><th>Description</th><th>Confidence</th>' +
+            '<th>Score</th><th>Explanation</th><th></th></tr></thead>' +
+            '<tbody>' + rows.join("") + '</tbody></table>';
+
+        bindAcceptButtons();
+    }
+
+    function getRecommendations() {
+        setLoading(true);
+        postJson(urls.recommend, { nopProductId: productId })
+            .then(function (data) {
+                setLoading(false);
+                if (!data.success) {
+                    showStatus('<i class="fa fa-exclamation-triangle"></i> ' + (data.error || "Failed to get recommendations."), "warning");
+                    return;
+                }
+                requestId = data.classificationRequestId;
+                document.getElementById("hs-request-id").value = requestId || "";
+                renderCandidates(data.candidates);
+            })
+            .catch(function (err) {
+                setLoading(false);
+                showStatus('<i class="fa fa-times"></i> Network error. hs-service may be unavailable.', "danger");
+            });
+    }
+
+    // ---------------------------------------------------------------
+    // Confirm (accept candidate or manual override)
+    // ---------------------------------------------------------------
+
+    function confirmCode(hsCode, predictionId, selectionType, note) {
+        if (!requestId) {
+            showStatus("No active classification request. Click \"Get Recommendations\" first.", "warning");
+            return;
+        }
+        if (!hsCode) {
+            showStatus("Please enter or select an HS code.", "warning");
+            return;
+        }
+
+        postJson(urls.confirm, {
+            nopProductId: productId,
+            classificationRequestId: requestId,
+            selectedHsCode: hsCode,
+            acceptedPredictionId: predictionId || null,
+            selectionType: selectionType,
+            note: note || null,
+        }).then(function (data) {
+            if (data.success) {
+                showStatus(
+                    '<i class="fa fa-check"></i> HS code <strong>' + escHtml(hsCode) + '</strong> confirmed successfully.',
+                    "success");
+                // Refresh confirmed block after a short delay
+                setTimeout(function () { location.reload(); }, 1500);
+            } else {
+                showStatus('<i class="fa fa-times"></i> ' + (data.error || "Confirmation failed."), "danger");
+            }
+        }).catch(function () {
+            showStatus("Network error during confirmation.", "danger");
+        });
+    }
+
+    function bindAcceptButtons() {
+        document.querySelectorAll(".hs-btn-accept-candidate").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                var hsCode = btn.getAttribute("data-hs-code");
+                var predId = btn.getAttribute("data-prediction-id");
+                confirmCode(hsCode, predId, "accepted_recommendation", null);
+            });
+        });
+    }
+
+    // ---------------------------------------------------------------
+    // Manual search
+    // ---------------------------------------------------------------
+
+    function renderSearchResults(results) {
+        var el = document.getElementById("hs-search-results");
+        if (!results || results.length === 0) {
+            el.innerHTML = '<p class="text-muted">No results found.</p>';
+            el.style.display = "block";
+            return;
+        }
+        var html = '<ul class="list-group" style="max-height: 200px; overflow-y:auto;">';
+        results.forEach(function (r) {
+            html += '<li class="list-group-item list-group-item-action hs-search-result" ' +
+                'style="cursor:pointer; padding: 6px 10px;" data-code="' + escHtml(r.code) + '">' +
+                '<strong>' + escHtml(r.code) + '</strong> — ' + escHtml(r.description) +
+                ' <span class="label label-default">L' + r.level + '</span>' +
+                '</li>';
+        });
+        html += '</ul>';
+        el.innerHTML = html;
+        el.style.display = "block";
+
+        el.querySelectorAll(".hs-search-result").forEach(function (item) {
+            item.addEventListener("click", function () {
+                var code = item.getAttribute("data-code");
+                document.getElementById("hs-manual-code").value = code;
+                document.getElementById("hs-note-section").style.display = "block";
+                el.style.display = "none";
+            });
+        });
+    }
+
+    // ---------------------------------------------------------------
+    // Event wiring
+    // ---------------------------------------------------------------
+
+    var btnGet = document.getElementById("hs-btn-get-recommendations");
+    if (btnGet) btnGet.addEventListener("click", getRecommendations);
+
+    var btnReclassify = document.getElementById("hs-btn-reclassify");
+    if (btnReclassify) btnReclassify.addEventListener("click", getRecommendations);
+
+    var btnSearch = document.getElementById("hs-btn-search");
+    if (btnSearch) btnSearch.addEventListener("click", function () {
+        var q = document.getElementById("hs-manual-search").value.trim();
+        if (q.length < 2) return;
+        fetch(urls.search + "?q=" + encodeURIComponent(q) + "&limit=15", {
+            headers: { "X-Requested-With": "XMLHttpRequest" }
+        }).then(function (r) { return r.json(); })
+          .then(function (data) { renderSearchResults(data.results || []); })
+          .catch(function () { showStatus("Search failed.", "warning"); });
+    });
+
+    var searchInput = document.getElementById("hs-manual-search");
+    if (searchInput) searchInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            if (btnSearch) btnSearch.click();
+        }
+    });
+
+    var btnManualConfirm = document.getElementById("hs-btn-manual-confirm");
+    if (btnManualConfirm) btnManualConfirm.addEventListener("click", function () {
+        var code = (document.getElementById("hs-manual-code").value || "").trim();
+        var note = (document.getElementById("hs-note-input").value || "").trim();
+        var noteSection = document.getElementById("hs-note-section");
+        noteSection.style.display = "block";
+        confirmCode(code, null, "manual_override", note);
+    });
+
+    var manualCodeInput = document.getElementById("hs-manual-code");
+    if (manualCodeInput) manualCodeInput.addEventListener("input", function () {
+        var noteSection = document.getElementById("hs-note-section");
+        noteSection.style.display = manualCodeInput.value.trim().length > 0 ? "block" : "none";
+    });
+
+    // Bind any accept buttons that were rendered server-side
+    bindAcceptButtons();
+
+    // ---------------------------------------------------------------
+    // HTML escaping utility
+    // ---------------------------------------------------------------
+    function escHtml(str) {
+        if (!str) return "";
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+})();
+</script>
